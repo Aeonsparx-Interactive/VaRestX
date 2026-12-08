@@ -84,7 +84,11 @@ void FVaRestSSEArchive::DrainBuffer()
 				}
 				if (Value.StartsWith(TEXT(" ")))
 				{
+#if ENGINE_MAJOR_VERSION >= 5
 					Value.RemoveAt(0, 1, EAllowShrinking::No);
+#else
+					Value.RemoveAt(0, 1, false);
+#endif // ENGINE_MAJOR_VERSION >= 5
 				}
 
 				if (Field == TEXT("data"))
@@ -119,7 +123,11 @@ void FVaRestSSEArchive::DrainBuffer()
 	// Drop consumed bytes, keep the partial tail
 	if (EventStart > 0)
 	{
+#if ENGINE_MAJOR_VERSION >= 5
 		Buffer.RemoveAt(0, EventStart, EAllowShrinking::No);
+#else
+		Buffer.RemoveAt(0, EventStart, false);
+#endif // ENGINE_MAJOR_VERSION >= 5
 	}
 }
 

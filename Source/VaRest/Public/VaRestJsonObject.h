@@ -7,6 +7,8 @@
 #include "Dom/JsonObject.h"
 #include "Templates/UnrealTypeTraits.h"
 
+#include <type_traits>
+
 #include "VaRestJsonObject.generated.h"
 
 class UVaRestJsonValue;
@@ -100,10 +102,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "VaRestX|Json")
 	void SetNumberField(const FString& FieldName, float Number);
 
-	/** Add a field named FieldName with Number as value */
-	UFUNCTION(BlueprintCallable, Category = "VaRestX|Json")
-	void SetNumberFieldDouble(const FString& FieldName, double Number);
-
 	/** Get the field named FieldName as an Integer. Ensures that the field is present and is of type Json number. */
 	UFUNCTION(BlueprintCallable, Category = "VaRestX|Json")
 	int32 GetIntegerField(const FString& FieldName) const;
@@ -172,11 +170,11 @@ private:
 		for (auto& field : Fields)
 		{
 			// No need to support all int types as they're not supported by BP
-			if (std::is_same_v<T, uint8> || std::is_same_v<T, int32> || std::is_same_v<T, int64> || std::is_same_v<T, float>)
+			if (std::is_same<T, uint8>::value || std::is_same<T, int32>::value || std::is_same<T, int64>::value || std::is_same<T, float>::value)
 			{
 				SetNumberField(field.Key, field.Value);
 			}
-			else if (std::is_same_v<T, bool>)
+			else if (std::is_same<T, bool>::value)
 			{
 				SetBoolField(field.Key, (bool)field.Value);
 			}
@@ -225,10 +223,6 @@ public:
 	/** DEPRECATED Attn.!! float used instead of double to make the function blueprintable! */
 	UFUNCTION(BlueprintCallable, Category = "VaRestX|Json")
 	void SetNumberArrayField(const FString& FieldName, const TArray<float>& NumberArray);
-
-	/** Set an ObjectField named FieldName and value of Number Array */
-	UFUNCTION(BlueprintCallable, Category = "VaRestX|Json")
-	void SetNumberArrayFieldDouble(const FString& FieldName, const TArray<double>& NumberArray);
 
 	/** Get the field named FieldName as a String Array. Use it only if you're sure that array is uniform! */
 	UFUNCTION(BlueprintCallable, Category = "VaRestX|Json")

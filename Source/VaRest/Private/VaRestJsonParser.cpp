@@ -278,7 +278,11 @@ void FJSONState::PopToken(int32 Num)
 	{
 		if (Tokens.Num() >= Num)
 		{
+#if ENGINE_MAJOR_VERSION >= 5
 			Tokens.RemoveAt(Tokens.Num() - Num, Num, EAllowShrinking::No);
+#else
+			Tokens.RemoveAt(Tokens.Num() - Num, Num, false);
+#endif //ENGINE_MAJOR_VERSION >= 5
 		}
 		else
 		{
@@ -293,7 +297,11 @@ void FJSONState::PopObject()
 {
 	if (Objects.Num() > 0)
 	{
+#if ENGINE_MAJOR_VERSION >= 5
 		const auto Object = Objects.Pop(EAllowShrinking::No);
+#else
+		const auto Object = Objects.Pop(false);
+#endif // ENGINE_MAJOR_VERSION >= 5
 		if (Object->Type == EJson::Object)
 		{
 			return;
@@ -307,7 +315,11 @@ void FJSONState::PopArray()
 {
 	if (Objects.Num() > 0)
 	{
+#if ENGINE_MAJOR_VERSION >= 5
 		const auto Object = Objects.Pop(EAllowShrinking::No);
+#else
+		const auto Object = Objects.Pop(false);
+#endif // ENGINE_MAJOR_VERSION >= 5
 		if (Object->Type == EJson::Array)
 		{
 			return;
@@ -331,7 +343,11 @@ void FJSONState::PopValue(bool bCheckType)
 		}
 		else
 		{
+#if ENGINE_MAJOR_VERSION >= 5
 			Objects.Pop(EAllowShrinking::No);
+#else
+			Objects.Pop(false);
+#endif // ENGINE_MAJOR_VERSION >= 5
 			if (Objects.Num() > 0)
 			{
 				switch (Value->Type)

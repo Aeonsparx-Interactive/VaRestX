@@ -635,18 +635,31 @@ void UVaRestRequestJSON::ProcessRequest()
 		}
 
 		StreamArchive = MakeShared<FVaRestSSEArchive, ESPMode::ThreadSafe>(this);
+#if ENGINE_MAJOR_VERSION >= 5
 		HttpRequest->SetResponseBodyReceiveStream(StreamArchive.ToSharedRef());
+#else
+		HttpRequest->SetContentFromStream(StreamArchive.ToSharedRef());
+#endif // ENGINE_MAJOR_VERSION >= 5
 	}
 
 	// Bind event
 	HttpRequest->OnProcessRequestComplete().BindUObject(this, &UVaRestRequestJSON::OnProcessRequestComplete);
+#if ENGINE_MAJOR_VERSION >= 5
 	HttpRequest->OnRequestProgress64().BindUObject(this, &UVaRestRequestJSON::OnHttpRequestProgress);
+#else
+	HttpRequest->OnRequestProgress().BindUObject(this, &UVaRestRequestJSON::OnHttpRequestProgress);
+#endif // ENGINE_MAJOR_VERSION >= 5
 
 	// Track for tag-based queries / cancellation
 	InflightRequests.AddUnique(TWeakObjectPtr<UVaRestRequestJSON>(this));
 
 	// Execute the request
 	HttpRequest->ProcessRequest();
+}
+
+void UVaRestRequestJSON::OnHttpRequestProgress(FHttpRequestPtr Request, int32 BytesSent, int32 BytesReceived)
+{
+	OnRequestProgress.Broadcast(this, static_cast<int64>(BytesSent), static_cast<int64>(BytesReceived));
 }
 
 void UVaRestRequestJSON::OnHttpRequestProgress(FHttpRequestPtr Request, uint64 BytesSent, uint64 BytesReceived)

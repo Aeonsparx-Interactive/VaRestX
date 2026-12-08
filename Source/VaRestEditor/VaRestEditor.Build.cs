@@ -7,7 +7,6 @@ public class VaRestEditor : ModuleRules
 	public VaRestEditor(ReadOnlyTargetRules Target) : base(Target)
 	{
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-        DefaultBuildSettings = BuildSettingsVersion.V5;
 
 		PrivateIncludePaths.AddRange(
 			new string[] {
@@ -40,9 +39,13 @@ public class VaRestEditor : ModuleRules
                 "Sequencer",
                 "DetailCustomizations",
                 "Settings",
-                "RenderCore",
-                "EditorFramework"
+                "RenderCore"
 			});
+        
+        if (Target.Version.MajorVersion >= 5)
+		{
+            PrivateDependencyModuleNames.Add("EditorFramework");
+		}
 
 		DynamicallyLoadedModuleNames.AddRange(
 			new string[]

@@ -77,7 +77,11 @@ public:
 				{
 					FunctionName = bIsArray ? TEXT("GetBoolArrayField") : TEXT("GetBoolField");
 				}
+#if ENGINE_MAJOR_VERSION >= 5
 				else if (FieldType == CompilerContext.GetSchema()->PC_Real)
+#else
+				else if (FieldType == CompilerContext.GetSchema()->PC_Float)
+#endif // ENGINE_MAJOR_VERSION >= 5
 				{
 					FunctionName = bIsArray ? TEXT("GetNumberArrayField") : TEXT("GetNumberField");
 				}
@@ -259,10 +263,16 @@ void UVaRest_BreakJson::CreateProjectionPins(UEdGraphPin* Source)
 			Type = K2Schema->PC_Boolean;
 			break;
 
+#if ENGINE_MAJOR_VERSION >= 5
 		case EVaRest_JsonType::JSON_Number:
 			Type = K2Schema->PC_Real;
 			SubCategory = K2Schema->PC_Double;
 			break;
+#else
+		case EVaRest_JsonType::JSON_Number:
+			Type = K2Schema->PC_Float;
+			break;
+#endif // ENGINE_MAJOR_VERSION >= 5
 
 		case EVaRest_JsonType::JSON_String:
 			Type = K2Schema->PC_String;
@@ -359,9 +369,13 @@ public:
 				{
 					FunctionName = bIsArray ? TEXT("SetBoolArrayField") : TEXT("SetBoolField");
 				}
+#if ENGINE_MAJOR_VERSION >= 5
 				else if (FieldType == CompilerContext.GetSchema()->PC_Real)
+#else
+				else if (FieldType == CompilerContext.GetSchema()->PC_Float)
+#endif // ENGINE_MAJOR_VERSION >= 5
 				{
-					FunctionName = bIsArray ? TEXT("SetNumberArrayFieldDouble") : TEXT("SetNumberFieldDouble");
+					FunctionName = bIsArray ? TEXT("SetNumberArrayField") : TEXT("SetNumberField");
 				}
 				else if (FieldType == CompilerContext.GetSchema()->PC_String)
 				{
@@ -530,10 +544,16 @@ void UVaRest_MakeJson::CreateProjectionPins(UEdGraphPin* Source)
 			Type = K2Schema->PC_Boolean;
 			break;
 
+#if ENGINE_MAJOR_VERSION >= 5
 		case EVaRest_JsonType::JSON_Number:
 			Type = K2Schema->PC_Real;
 			SubCategory = K2Schema->PC_Double;
 			break;
+#else
+		case EVaRest_JsonType::JSON_Number:
+			Type = K2Schema->PC_Float;
+			break;
+#endif // ENGINE_MAJOR_VERSION >= 5
 
 		case EVaRest_JsonType::JSON_String:
 			Type = K2Schema->PC_String;
